@@ -55,6 +55,9 @@ hola._nostr.galetaire.  TXT  "v=nostr1;pk=<64 hex>;inbox=wss://nos.lol,wss://rel
 3. If that is empty too, the message can't be delivered. The sender MUST say
    so, and MUST NOT guess a relay.
 
+The sender MUST NOT sign in to a relay for this lookup, since that would show
+the relay who is about to write to whom.
+
 ## 3. The message
 
 A message is a NIP-17 kind `14` event, unsigned (a "rumor"):
@@ -117,12 +120,21 @@ For each recipient, and once more for the sender's own copy:
    recipient tag is `["p", "<reader's key>"]`.
 3. **Date.** Give the seal and the wrap each a random `created_at` within the
    last two days ([NIP-59](https://github.com/nostr-protocol/nips/blob/master/59.md)),
-   so that relays don't learn the real time.
+   so that the stored events don't show the real time.
 4. **Deliver.** Send the wrap to every relay in the reader's inbox.
 
 A message counts as delivered to a recipient once at least one of their relays
 accepts it. The client MUST tell the user about each recipient that no relay
 accepted.
+
+**Signing in to deliver.** Some relays take a message only after the sender signs
+in ([NIP-42](https://github.com/nostr-protocol/nips/blob/master/42.md)), which
+shows the relay the sender's real key. So the client:
+
+- MUST NOT sign in unless the relay refuses the message with `auth-required`;
+- SHOULD first try the recipient's other relays, and MAY leave out the ones that
+  require sign-in if another has accepted the message;
+- SHOULD let the user choose whether to sign in, and tell them what it reveals.
 
 The message's JSON SHOULD be at most 40,960 bytes. Encrypting twice makes it
 larger, and beyond that the seal no longer fits in the 65,535 bytes that NIP-44
@@ -159,7 +171,8 @@ with the same `id` as one.
 
 A relay that serves as an inbox SHOULD:
 
-- accept kind `1059` events from anyone, for the keys it serves;
+- accept kind `1059` events from anyone, for the keys it serves, without asking
+  the sender to sign in;
 - hand them only to the key in their `p` tag, after NIP-42 sign-in;
 - limit abuse with proof of work, rate limits or both. It can't filter by
   sender, because the wrap's key is random.
@@ -195,8 +208,13 @@ the sender until it has checked it:
 
 Clients MUST NOT promise more than this:
 
-- Relays see who a message is for, its approximate size, and the IP address it
-  came from. They don't see the sender's key, the contents or the real time.
+- Relays never see the contents or the subject. They do see who a message is for,
+  its approximate size, when it arrives and the IP address it came from.
+- The message doesn't show a relay the sender's key, but **a relay that requires
+  sign-in to deliver learns it**, and so learns who writes to whom
+  ([section 4](#sending)).
+- A relay can also guess the sender. For example, if it serves both people, the
+  recipient's copy and the sender's own copy arrive together from one IP address.
 - Looking up an address tells the resolver, and the name's nameserver, that
   someone is interested in it. A resolver on the same device limits this.
 - Checking a sender causes a lookup that the sender's nameserver can see. It
