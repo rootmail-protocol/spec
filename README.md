@@ -45,3 +45,7 @@ node tests/run.js ../ona/packages/ona-resolve
 | | RM-01 | RM-02 |
 |---|---|---|
 | [Ona](https://github.com/galetaire/ona) (Umbrel, Windows, Android) | yes, except `pic` in its JavaScript resolver | the draft is based on it; not yet checked rule by rule |
+
+## Licence
+
+[MIT](LICENSE), for the text, the test cases and the code.
