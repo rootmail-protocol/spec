@@ -16,7 +16,7 @@ The words MUST, SHOULD and MAY are used as in
 
 ## 1. Overview
 
-1. The sender resolves `hola@yourname` with [RM-01](01-name-record.md) and
+1. The sender resolves `hi@yourname` with [RM-01](01-name-record.md) and
    gets a public key and inbox relays.
 2. The sender encrypts the message to that key and sends it to those relays.
 3. The recipient signs in to their relays, fetches the message and opens it.
@@ -32,7 +32,7 @@ The `inbox` key of the name record lists the relays where an address receives
 mail. It does the job of an `MX` record in email.
 
 ```
-hola._nostr.yourname.  TXT  "v=nostr1;pk=<64 hex>;inbox=wss://nos.lol,wss://relay.example.com"
+hi._nostr.yourname.  TXT  "v=nostr1;pk=<64 hex>;inbox=wss://nos.lol,wss://relay.example.com"
 ```
 
 **The owner:**
@@ -248,7 +248,7 @@ it comes from whoever reacted.
 These need a decision before version 1:
 
 1. **Which address was it sent to?** `p` tags name keys, not addresses. If
-   `hola@yourname` and `feina@yourname` share a key, the recipient can't tell
+   `hi@yourname` and `work@yourname` share a key, the recipient can't tell
    which one was written to. The address could go in a tag of its own.
 2. **Should `nip05` be the tag for the sender's address?** Ona uses it. The
    name suggests an HTTP lookup that Rootmail doesn't do.

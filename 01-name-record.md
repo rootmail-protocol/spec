@@ -3,7 +3,7 @@
 Status: **draft** · Record version: `nostr1`
 
 This document defines the `_nostr` record: how the owner of a Handshake name
-says which Nostr public key speaks for an address such as `hola@yourname`,
+says which Nostr public key speaks for an address such as `hi@yourname`,
 and how anyone can check it. It covers identity only. Mail is in
 [RM-02](02-mail.md), so a wallet, chat app or website can use this document
 without the other.
@@ -35,7 +35,7 @@ The record is a DNS `TXT` record. There are two places for it:
 | Address | Primary: under `_nostr` | Fallback: at the name itself |
 |---|---|---|
 | `yourname` | `_nostr.yourname` | `yourname` |
-| `hola@yourname` | `hola._nostr.yourname` | `yourname`, with `name=hola` |
+| `hi@yourname` | `hi._nostr.yourname` | `yourname`, with `name=hi` |
 | `ana@blog.ismael` | `ana._nostr.blog.ismael` | `blog.ismael`, with `name=ana` |
 
 The primary record needs a nameserver with a DNSSEC-signed zone. The fallback
@@ -64,8 +64,8 @@ Examples:
 
 ```
 _nostr.yourname.        TXT "v=nostr1;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978"
-hola._nostr.yourname.   TXT "v=nostr1;pk=ffa6edf6ac56d4501b81f5b0c875790a82bc3ec7a082679879d2b074e2327032;inbox=wss://nos.lol"
-yourname.               TXT "v=nostr1;name=hola;pk=ffa6edf6ac56d4501b81f5b0c875790a82bc3ec7a082679879d2b074e2327032;inbox=wss://nos.lol"
+hi._nostr.yourname.     TXT "v=nostr1;pk=ffa6edf6ac56d4501b81f5b0c875790a82bc3ec7a082679879d2b074e2327032;inbox=wss://nos.lol"
+yourname.               TXT "v=nostr1;name=hi;pk=ffa6edf6ac56d4501b81f5b0c875790a82bc3ec7a082679879d2b074e2327032;inbox=wss://nos.lol"
 ```
 
 ### Publishing

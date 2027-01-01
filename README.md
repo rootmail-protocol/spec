@@ -2,13 +2,13 @@
 
 An open standard for mail between Handshake names, delivered over Nostr.
 
-You write to `hola@yourname` as you would to an email address. The Handshake
+You write to `hi@yourname` as you would to an email address. The Handshake
 name says which key and which relays receive the message, and the message
 travels encrypted as a standard Nostr private message. There is no mail server,
 and no provider owns the address.
 
 ```
-hola._nostr.yourname.  TXT  "v=nostr1;pk=<64 hex>;inbox=wss://nos.lol,wss://relay.example.com"
+hi._nostr.yourname.  TXT  "v=nostr1;pk=<64 hex>;inbox=wss://nos.lol,wss://relay.example.com"
 ```
 
 **Status: draft.** Anything can still change.
@@ -44,7 +44,7 @@ node tests/run.js ../ona/packages/ona-resolve
 
 | | RM-01 | RM-02 |
 |---|---|---|
-| [Ona](https://github.com/galetaire/ona) (Umbrel, Windows, Android) | yes, except `pic` in its JavaScript resolver | the draft is based on it; not yet checked rule by rule |
+| [Ona](https://github.com/galetaire/ona) (Windows, macOS, Linux, Android, Umbrel) | yes | the draft is based on it; not yet checked rule by rule |
 
 ## Licence
 
