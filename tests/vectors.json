@@ -1,0 +1,581 @@
+{
+  "version": "nostr1",
+  "addresses": [
+    {
+      "input": "hola@galetaire",
+      "expect": {
+        "local": "hola",
+        "name": "galetaire",
+        "owner": "hola._nostr.galetaire"
+      }
+    },
+    {
+      "input": "galetaire",
+      "expect": {
+        "local": "_",
+        "name": "galetaire",
+        "owner": "_nostr.galetaire"
+      }
+    },
+    {
+      "input": "_@galetaire",
+      "expect": {
+        "local": "_",
+        "name": "galetaire",
+        "owner": "_nostr.galetaire"
+      }
+    },
+    {
+      "input": " Hola@Galetaire. ",
+      "expect": {
+        "local": "hola",
+        "name": "galetaire",
+        "owner": "hola._nostr.galetaire"
+      }
+    },
+    {
+      "input": "ana_b-1@blog.ismael",
+      "expect": {
+        "local": "ana_b-1",
+        "name": "blog.ismael",
+        "owner": "ana_b-1._nostr.blog.ismael"
+      }
+    },
+    {
+      "input": "hola@xn--caf-dma",
+      "expect": {
+        "local": "hola",
+        "name": "xn--caf-dma",
+        "owner": "hola._nostr.xn--caf-dma"
+      }
+    },
+    {
+      "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@galetaire",
+      "expect": {
+        "local": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "name": "galetaire",
+        "owner": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa._nostr.galetaire"
+      }
+    },
+    {
+      "input": "",
+      "expect": null
+    },
+    {
+      "input": "hola@",
+      "expect": null
+    },
+    {
+      "input": "@galetaire",
+      "expect": null
+    },
+    {
+      "input": "a.b@galetaire",
+      "expect": null
+    },
+    {
+      "input": "-a@galetaire",
+      "expect": null
+    },
+    {
+      "input": "a_@galetaire",
+      "expect": null
+    },
+    {
+      "input": "hola@gale taire",
+      "expect": null
+    },
+    {
+      "input": "hola@-galetaire",
+      "expect": null
+    },
+    {
+      "input": "hola@a..b",
+      "expect": null
+    },
+    {
+      "input": "hola@gale_taire",
+      "expect": null
+    },
+    {
+      "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@galetaire",
+      "expect": null
+    },
+    {
+      "input": "hola@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "expect": null
+    }
+  ],
+  "records": [
+    {
+      "about": "the shortest record",
+      "value": "v=nostr1;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978",
+      "expect": {
+        "pubkey": "42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978",
+        "name": "_",
+        "relays": [],
+        "inbox": []
+      }
+    },
+    {
+      "about": "all the keys",
+      "value": "v=nostr1;name=hola;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978;relays=wss://nos.lol;inbox=wss://a.example,wss://b.example;pic=https://example.com/a.png",
+      "expect": {
+        "pubkey": "42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978",
+        "name": "hola",
+        "relays": [
+          "wss://nos.lol"
+        ],
+        "inbox": [
+          "wss://a.example",
+          "wss://b.example"
+        ],
+        "pic": "https://example.com/a.png"
+      }
+    },
+    {
+      "about": "spaces, case and unknown keys",
+      "value": " V = nostr1 ; PK=42A819C635A6B6EA09E62DFF3CC78BDF08B4D00A4B037893E0ACD569F6F68978 ; Name = Hola ; inbox = wss://a.example , wss://b.example ; extra=1",
+      "expect": {
+        "pubkey": "42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978",
+        "name": "hola",
+        "relays": [],
+        "inbox": [
+          "wss://a.example",
+          "wss://b.example"
+        ]
+      }
+    },
+    {
+      "about": "trailing slashes and repeats",
+      "value": "v=nostr1;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978;inbox=wss://a.example/,wss://a.example",
+      "expect": {
+        "pubkey": "42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978",
+        "name": "_",
+        "relays": [],
+        "inbox": [
+          "wss://a.example"
+        ]
+      }
+    },
+    {
+      "about": "bad relay entries are skipped",
+      "value": "v=nostr1;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978;inbox=https://x.example,wss://a.example,,wss://bad url,ws://10.0.0.2:4848",
+      "expect": {
+        "pubkey": "42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978",
+        "name": "_",
+        "relays": [],
+        "inbox": [
+          "wss://a.example",
+          "ws://10.0.0.2:4848"
+        ]
+      }
+    },
+    {
+      "about": "the first of a repeated key",
+      "value": "v=nostr1;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978;pk=ffa6edf6ac56d4501b81f5b0c875790a82bc3ec7a082679879d2b074e2327032",
+      "expect": {
+        "pubkey": "42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978",
+        "name": "_",
+        "relays": [],
+        "inbox": []
+      }
+    },
+    {
+      "about": "a bad picture is ignored, not the record",
+      "value": "v=nostr1;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978;pic=http://example.com/a.png",
+      "expect": {
+        "pubkey": "42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978",
+        "name": "_",
+        "relays": [],
+        "inbox": []
+      }
+    },
+    {
+      "about": "another version",
+      "value": "v=nostr2;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978",
+      "expect": null
+    },
+    {
+      "about": "a version that only starts the same",
+      "value": "v=nostr10;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978",
+      "expect": null
+    },
+    {
+      "about": "v is not first",
+      "value": "pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978;v=nostr1",
+      "expect": null
+    },
+    {
+      "about": "no key",
+      "value": "v=nostr1",
+      "expect": null
+    },
+    {
+      "about": "a short key",
+      "value": "v=nostr1;pk=2a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978",
+      "expect": null
+    },
+    {
+      "about": "an npub as the key",
+      "value": "v=nostr1;pk=npub1g25pn33456mw5z0x9hlne3utmuytf5q2fvph3ylq4n2knahk39uq6er745",
+      "expect": null
+    }
+  ],
+  "resolve": [
+    {
+      "about": "a primary record",
+      "address": "hola@galetaire",
+      "answers": {
+        "hola._nostr.galetaire": {
+          "txt": [
+            "site-verification=abc",
+            "v=nostr1;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978;relays=wss://nos.lol;inbox=wss://a.example"
+          ]
+        }
+      },
+      "expect": {
+        "ok": true,
+        "owner": "hola._nostr.galetaire",
+        "pubkey": "42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978",
+        "inbox": [
+          "wss://a.example"
+        ],
+        "relays": [
+          "wss://nos.lol"
+        ]
+      }
+    },
+    {
+      "about": "records with the same key are joined",
+      "address": "galetaire",
+      "answers": {
+        "_nostr.galetaire": {
+          "txt": [
+            "v=nostr1;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978;inbox=wss://a.example",
+            "v=nostr1;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978;inbox=wss://b.example,wss://a.example"
+          ]
+        }
+      },
+      "expect": {
+        "ok": true,
+        "owner": "_nostr.galetaire",
+        "pubkey": "42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978",
+        "inbox": [
+          "wss://a.example",
+          "wss://b.example"
+        ],
+        "relays": []
+      }
+    },
+    {
+      "about": "name= is ignored at the primary place",
+      "address": "hola@galetaire",
+      "answers": {
+        "hola._nostr.galetaire": {
+          "txt": [
+            "v=nostr1;name=ana;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978"
+          ]
+        }
+      },
+      "expect": {
+        "ok": true,
+        "owner": "hola._nostr.galetaire",
+        "pubkey": "42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978",
+        "inbox": [],
+        "relays": []
+      }
+    },
+    {
+      "about": "the primary record wins",
+      "address": "galetaire",
+      "answers": {
+        "_nostr.galetaire": {
+          "txt": [
+            "v=nostr1;pk=ffa6edf6ac56d4501b81f5b0c875790a82bc3ec7a082679879d2b074e2327032"
+          ]
+        },
+        "galetaire": {
+          "txt": [
+            "v=nostr1;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978"
+          ]
+        }
+      },
+      "expect": {
+        "ok": true,
+        "owner": "_nostr.galetaire",
+        "pubkey": "ffa6edf6ac56d4501b81f5b0c875790a82bc3ec7a082679879d2b074e2327032",
+        "inbox": [],
+        "relays": []
+      }
+    },
+    {
+      "about": "fallback for the name itself",
+      "address": "galetaire",
+      "answers": {
+        "galetaire": {
+          "txt": [
+            "v=nostr1;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978",
+            "v=nostr1;name=hola;pk=ffa6edf6ac56d4501b81f5b0c875790a82bc3ec7a082679879d2b074e2327032"
+          ]
+        }
+      },
+      "expect": {
+        "ok": true,
+        "owner": "galetaire",
+        "pubkey": "42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978",
+        "inbox": [],
+        "relays": []
+      }
+    },
+    {
+      "about": "fallback for a local part",
+      "address": "hola@galetaire",
+      "answers": {
+        "galetaire": {
+          "txt": [
+            "v=nostr1;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978",
+            "v=nostr1;name=hola;pk=ffa6edf6ac56d4501b81f5b0c875790a82bc3ec7a082679879d2b074e2327032"
+          ]
+        }
+      },
+      "expect": {
+        "ok": true,
+        "owner": "galetaire",
+        "pubkey": "ffa6edf6ac56d4501b81f5b0c875790a82bc3ec7a082679879d2b074e2327032",
+        "inbox": [],
+        "relays": []
+      }
+    },
+    {
+      "about": "fallback at a subdomain",
+      "address": "ana@blog.ismael",
+      "answers": {
+        "blog.ismael": {
+          "txt": [
+            "v=nostr1;name=ana;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978"
+          ]
+        }
+      },
+      "expect": {
+        "ok": true,
+        "owner": "blog.ismael",
+        "pubkey": "42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978",
+        "inbox": [],
+        "relays": []
+      }
+    },
+    {
+      "about": "a fallback for someone else does not count",
+      "address": "ana@galetaire",
+      "answers": {
+        "galetaire": {
+          "txt": [
+            "v=nostr1;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978",
+            "v=nostr1;name=hola;pk=ffa6edf6ac56d4501b81f5b0c875790a82bc3ec7a082679879d2b074e2327032"
+          ]
+        }
+      },
+      "expect": {
+        "ok": false,
+        "code": "no-record"
+      }
+    },
+    {
+      "about": "fallback when no nameserver answers",
+      "address": "galetaire",
+      "answers": {
+        "_nostr.galetaire": "unreachable",
+        "galetaire": {
+          "txt": [
+            "v=nostr1;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978"
+          ]
+        }
+      },
+      "expect": {
+        "ok": true,
+        "owner": "galetaire",
+        "pubkey": "42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978",
+        "inbox": [],
+        "relays": []
+      }
+    },
+    {
+      "about": "fallback when the primary is not validated",
+      "address": "galetaire",
+      "answers": {
+        "_nostr.galetaire": {
+          "txt": [
+            "v=nostr1;pk=ffa6edf6ac56d4501b81f5b0c875790a82bc3ec7a082679879d2b074e2327032"
+          ],
+          "validated": false
+        },
+        "galetaire": {
+          "txt": [
+            "v=nostr1;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978"
+          ]
+        }
+      },
+      "expect": {
+        "ok": true,
+        "owner": "galetaire",
+        "pubkey": "42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978",
+        "inbox": [],
+        "relays": []
+      }
+    },
+    {
+      "about": "nothing published",
+      "address": "galetaire",
+      "answers": {},
+      "expect": {
+        "ok": false,
+        "code": "no-record"
+      }
+    },
+    {
+      "about": "two keys at the primary place, and no fallback",
+      "address": "galetaire",
+      "answers": {
+        "_nostr.galetaire": {
+          "txt": [
+            "v=nostr1;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978",
+            "v=nostr1;pk=ffa6edf6ac56d4501b81f5b0c875790a82bc3ec7a082679879d2b074e2327032"
+          ]
+        },
+        "galetaire": {
+          "txt": [
+            "v=nostr1;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978"
+          ]
+        }
+      },
+      "expect": {
+        "ok": false,
+        "code": "ambiguous"
+      }
+    },
+    {
+      "about": "two keys in the fallback",
+      "address": "galetaire",
+      "answers": {
+        "galetaire": {
+          "txt": [
+            "v=nostr1;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978",
+            "v=nostr1;name=_;pk=ffa6edf6ac56d4501b81f5b0c875790a82bc3ec7a082679879d2b074e2327032"
+          ]
+        }
+      },
+      "expect": {
+        "ok": false,
+        "code": "ambiguous"
+      }
+    },
+    {
+      "about": "not validated anywhere",
+      "address": "galetaire",
+      "answers": {
+        "_nostr.galetaire": {
+          "txt": [
+            "v=nostr1;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978"
+          ],
+          "validated": false
+        },
+        "galetaire": {
+          "txt": [
+            "v=nostr1;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978"
+          ],
+          "validated": false
+        }
+      },
+      "expect": {
+        "ok": false,
+        "code": "not-validated"
+      }
+    },
+    {
+      "about": "an unproven absence proves nothing",
+      "address": "galetaire",
+      "answers": {
+        "_nostr.galetaire": {
+          "txt": [],
+          "rcode": "NXDOMAIN",
+          "validated": false
+        }
+      },
+      "expect": {
+        "ok": false,
+        "code": "not-validated"
+      }
+    },
+    {
+      "about": "a resolver error",
+      "address": "galetaire",
+      "answers": {
+        "_nostr.galetaire": {
+          "txt": [],
+          "rcode": "SERVFAIL",
+          "validated": false
+        }
+      },
+      "expect": {
+        "ok": false,
+        "code": "resolver-error"
+      }
+    },
+    {
+      "about": "no answer at all",
+      "address": "galetaire",
+      "answers": {
+        "_nostr.galetaire": "unreachable",
+        "galetaire": "unreachable"
+      },
+      "expect": {
+        "ok": false,
+        "code": "unreachable"
+      }
+    },
+    {
+      "about": "an invalid address",
+      "address": "a.b@galetaire",
+      "answers": {},
+      "expect": {
+        "ok": false,
+        "code": "invalid-address"
+      }
+    },
+    {
+      "about": "nostr.name's record, for the name itself",
+      "address": "galetaire",
+      "answers": {
+        "galetaire": {
+          "txt": [
+            "nostr:npub1g25pn33456mw5z0x9hlne3utmuytf5q2fvph3ylq4n2knahk39uq6er745"
+          ]
+        }
+      },
+      "expect": {
+        "ok": true,
+        "owner": "galetaire",
+        "pubkey": "42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978",
+        "inbox": [],
+        "relays": []
+      },
+      "optional": true
+    },
+    {
+      "about": "nostr.name's record never counts for a local part",
+      "address": "hola@galetaire",
+      "answers": {
+        "galetaire": {
+          "txt": [
+            "nostr:npub1g25pn33456mw5z0x9hlne3utmuytf5q2fvph3ylq4n2knahk39uq6er745"
+          ]
+        }
+      },
+      "expect": {
+        "ok": false,
+        "code": "no-record"
+      }
+    }
+  ]
+}
