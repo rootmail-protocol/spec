@@ -28,8 +28,14 @@ Section 7 is optional.
 
 ## 2. The inbox
 
-The `inbox` key of the name record lists the relays where an address receives
-mail. It does the job of an `MX` record in email.
+The inbox is the list of relays where an address receives mail. It does the job
+of an `MX` record in email. An owner can publish it in two places:
+
+- **In the name record**, with the `inbox` key. It comes with the name's own
+  proof, and the sender needs no other lookup.
+- **In a relay list**, a kind `10050` event signed by the address's key, as in
+  [NIP-17](https://github.com/nostr-protocol/nips/blob/master/17.md). An
+  application can publish it for the owner, without changing the name record.
 
 ```
 hi._nostr.yourname.  TXT  "v=nostr1;pk=<public key>;inbox=wss://nos.lol,wss://relay.example.com"
@@ -37,26 +43,50 @@ hi._nostr.yourname.  TXT  "v=nostr1;pk=<public key>;inbox=wss://nos.lol,wss://re
 
 **The owner:**
 
+- MUST publish the inbox in at least one of the two, and SHOULD use the name
+  record when they can. A relay list can be missing, out of date or held back by
+  the relays that keep it, and whoever steals the key can change it.
+- SHOULD publish the same list in both, so that NIP-17 apps that don't know
+  Rootmail can deliver too.
 - MUST list one to three relays, and SHOULD list at least two, since a relay
   can lose messages or be offline.
 - SHOULD use `wss://`.
 - SHOULD include one relay with an ordinary internet address. A relay at a
   Handshake name (`wss://ona.yourname`) can only be reached by senders that
   resolve Handshake names.
-- SHOULD publish the same list as a kind `10050` event, so that NIP-17 apps
-  that don't know Rootmail can deliver too.
 
 **The sender** finds the inbox in this order:
 
 1. The `inbox` list of the resolved record.
 2. If it is empty, the `relay` tags of the key's newest kind `10050` event,
-   looked for on the record's `relays`, or on well-known relays if there are
-   none. The sender MUST check the event's signature and author.
+   looked for on the record's `relays` and on the [lookup relays](#lookup-relays).
+   The sender MUST check the event's signature and author.
 3. If that is empty too, the message can't be delivered. The sender MUST say
    so, and MUST NOT guess a relay.
 
 The sender MUST NOT sign in to a relay for this lookup, since that would show
 the relay who is about to write to whom.
+
+**The owner's application:**
+
+- MUST read mail from the relays that this order gives for the owner's address,
+  so that it looks where senders deliver.
+- SHOULD warn the owner if the record and the relay list differ, or if there is
+  no inbox in either.
+- When it publishes a relay list, MUST send it to the lookup relays and to the
+  record's `relays`, if there are any. It MUST NOT replace a list that another
+  application made without asking the owner.
+
+### Lookup relays
+
+Senders and owners have to use the same relays for relay lists, or a sender
+won't find them. Until there is a better way, these are:
+
+- `wss://relay.primal.net`
+- `wss://relay.snort.social`
+
+Applications MAY use others as well. These relays learn that someone looked up a
+key, which an `inbox` in the name record avoids.
 
 ## 3. The message
 
@@ -256,3 +286,6 @@ These need a decision before version 1:
    can't know how a message will look.
 4. **Changing keys.** Nothing tells contacts that a new key belongs to the same
    person. For now it looks like a new identity.
+5. **Lookup relays.** Two fixed relays are simple, but everyone then depends on
+   them. They could be replaced by a way to find where each key keeps its lists,
+   such as [NIP-65](https://github.com/nostr-protocol/nips/blob/master/65.md).
