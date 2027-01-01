@@ -178,6 +178,15 @@ another `<local>`. They give a key and nothing else.
 - **Follow keys, not names.** Names expire and are sold. A client MUST store
   the public key of a contact, not only the address. If the address later names
   another key, that is a different identity until the user decides otherwise.
+- **A sold name keeps its old records.** Transferring a Handshake name changes
+  its owner, not its data. Until the new owner changes them, `TXT` records on
+  the chain still name the seller's key, and nameserver records still point to
+  the seller's nameserver, which can answer for any address under the name. The
+  proof is valid, so **mail to the name goes to the seller**, and readers can't
+  tell from the record. A new owner MUST replace or remove the old `TXT`,
+  nameserver and `DS` records before using the name as an address, and wait for
+  the change to take effect. A reader that sees the name's owner on the chain
+  SHOULD tell the user when it has changed since they last wrote to that name.
 - **Old fallback records.** Someone who can block the primary lookup can make a
   reader use the fallback. That record is still the owner's, but it may be out
   of date. After changing a key, an owner MUST update or remove the fallback
