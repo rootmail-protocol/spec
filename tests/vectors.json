@@ -219,6 +219,36 @@
     {
       "about": "an npub as the key",
       "value": "v=nostr1;pk=npub1g25pn33456mw5z0x9hlne3utmuytf5q2fvph3ylq4n2knahk39uq6er745",
+      "expect": {
+        "pubkey": "42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978",
+        "name": "_",
+        "relays": [],
+        "inbox": []
+      }
+    },
+    {
+      "about": "an npub in upper case",
+      "value": "v=nostr1;pk=NPUB1G25PN33456MW5Z0X9HLNE3UTMUYTF5Q2FVPH3YLQ4N2KNAHK39UQ6ER745",
+      "expect": {
+        "pubkey": "42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978",
+        "name": "_",
+        "relays": [],
+        "inbox": []
+      }
+    },
+    {
+      "about": "an npub with one wrong character",
+      "value": "v=nostr1;pk=npub1g25qn33456mw5z0x9hlne3utmuytf5q2fvph3ylq4n2knahk39uq6er745",
+      "expect": null
+    },
+    {
+      "about": "an npub with one character missing",
+      "value": "v=nostr1;pk=npub1g25pn33456mw5z0x9hlne3utmuytf5q2fvph3ylq4n2knahk39uq6er74",
+      "expect": null
+    },
+    {
+      "about": "a private key (nsec), never read",
+      "value": "v=nostr1;pk=nsec1vl029mgpspedva04g90vltkh6fvh240zqtv9k0t9af8935ke9laqsnlfe5",
       "expect": null
     }
   ],
@@ -266,6 +296,44 @@
           "wss://b.example"
         ],
         "relays": []
+      }
+    },
+    {
+      "about": "the same key as npub and as hex",
+      "address": "galetaire",
+      "answers": {
+        "_nostr.galetaire": {
+          "txt": [
+            "v=nostr1;pk=npub1g25pn33456mw5z0x9hlne3utmuytf5q2fvph3ylq4n2knahk39uq6er745;inbox=wss://a.example",
+            "v=nostr1;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978;inbox=wss://b.example"
+          ]
+        }
+      },
+      "expect": {
+        "ok": true,
+        "owner": "_nostr.galetaire",
+        "pubkey": "42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978",
+        "inbox": [
+          "wss://a.example",
+          "wss://b.example"
+        ],
+        "relays": []
+      }
+    },
+    {
+      "about": "different keys, one as npub and one as hex",
+      "address": "galetaire",
+      "answers": {
+        "_nostr.galetaire": {
+          "txt": [
+            "v=nostr1;pk=npub1g25pn33456mw5z0x9hlne3utmuytf5q2fvph3ylq4n2knahk39uq6er745",
+            "v=nostr1;pk=ffa6edf6ac56d4501b81f5b0c875790a82bc3ec7a082679879d2b074e2327032"
+          ]
+        }
+      },
+      "expect": {
+        "ok": false,
+        "code": "ambiguous"
       }
     },
     {

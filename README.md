@@ -8,7 +8,7 @@ travels encrypted as a standard Nostr private message. There is no mail server,
 and no provider owns the address.
 
 ```
-hi._nostr.yourname.  TXT  "v=nostr1;pk=<64 hex>;inbox=wss://nos.lol,wss://relay.example.com"
+hi._nostr.yourname.  TXT  "v=nostr1;pk=<public key>;inbox=wss://nos.lol,wss://relay.example.com"
 ```
 
 **Status: draft.** Anything can still change.

@@ -32,7 +32,7 @@ The `inbox` key of the name record lists the relays where an address receives
 mail. It does the job of an `MX` record in email.
 
 ```
-hi._nostr.yourname.  TXT  "v=nostr1;pk=<64 hex>;inbox=wss://nos.lol,wss://relay.example.com"
+hi._nostr.yourname.  TXT  "v=nostr1;pk=<public key>;inbox=wss://nos.lol,wss://relay.example.com"
 ```
 
 **The owner:**

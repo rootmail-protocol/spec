@@ -48,13 +48,13 @@ with no nameserver at all.
 Pairs of `key=value`, separated by `;`:
 
 ```
-v=nostr1;pk=<64 hex characters>[;name=<local>][;relays=<urls>][;inbox=<urls>][;pic=<url>]
+v=nostr1;pk=<npub, or 64 hex characters>[;name=<local>][;relays=<urls>][;inbox=<urls>][;pic=<url>]
 ```
 
 | Key | Required | Meaning |
 |---|---|---|
 | `v` | yes, first | The version, `nostr1`. |
-| `pk` | yes | The public key: 64 hex characters, not an `npub`. |
+| `pk` | yes | The public key: an `npub` ([NIP-19](https://github.com/nostr-protocol/nips/blob/master/19.md)), or the same key as 64 hex characters. |
 | `name` | fallback only | Which `<local>` the record is for. Absent or `_` means the name itself. |
 | `relays` | no | Relays where the key publishes, separated by commas. |
 | `inbox` | no | Relays where the address receives private messages, separated by commas. Defined in [RM-02](02-mail.md#2-the-inbox). |
@@ -63,14 +63,21 @@ v=nostr1;pk=<64 hex characters>[;name=<local>][;relays=<urls>][;inbox=<urls>][;p
 Examples:
 
 ```
-_nostr.yourname.        TXT "v=nostr1;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978"
-hi._nostr.yourname.     TXT "v=nostr1;pk=ffa6edf6ac56d4501b81f5b0c875790a82bc3ec7a082679879d2b074e2327032;inbox=wss://nos.lol"
-yourname.               TXT "v=nostr1;name=hi;pk=ffa6edf6ac56d4501b81f5b0c875790a82bc3ec7a082679879d2b074e2327032;inbox=wss://nos.lol"
+_nostr.yourname.        TXT "v=nostr1;pk=npub1g25pn33456mw5z0x9hlne3utmuytf5q2fvph3ylq4n2knahk39uq6er745"
+hi._nostr.yourname.     TXT "v=nostr1;pk=npub1l7nwma4v2m29qxup7kcvsatep2ptc0k85zpx0xre62c8fc3jwqeqtqj089;inbox=wss://nos.lol"
+yourname.               TXT "v=nostr1;name=hi;pk=npub1l7nwma4v2m29qxup7kcvsatep2ptc0k85zpx0xre62c8fc3jwqeqtqj089;inbox=wss://nos.lol"
 ```
 
 ### Publishing
 
 - Publishers MUST write `v=nostr1` first, and keys and `pk` in lower case.
+- Publishers SHOULD write `pk` as an `npub`. It has a checksum, so a typing
+  mistake is noticed instead of naming another key, and it can't be confused
+  with a private key, which in hex looks the same as a public one.
+- Earlier drafts allowed only hex, and readers made for them ignore a record
+  with an `npub`. Until those are updated, a publisher MAY keep writing hex.
+- A tool that writes records MUST refuse an `nsec`, and an `npub` whose checksum
+  is wrong.
 - Publishers MUST NOT name two different keys for one address in the same place.
 - Publishers SHOULD publish one record per address, and keep it within 255
   bytes, so that it fits in one DNS string.
@@ -88,7 +95,9 @@ and then:
 2. Splits on `;`, and each part at its first `=`. Spaces around `;`, `=` and
    `,` don't count. Keys, `pk`, `name` and the version are case-insensitive.
 3. If a key appears twice, uses the first.
-4. Ignores the record if `pk` is missing or isn't 64 hex characters.
+4. Turns `pk` into 32 bytes, from either form, and compares keys only in that
+   form. Ignores the record if `pk` is missing or is neither a valid `npub`
+   (63 characters, with a correct checksum) nor 64 hex characters.
 5. In `relays` and `inbox`, keeps only `wss://` and `ws://` URLs, removes
    trailing slashes, and keeps each URL once. A bad entry is skipped; the
    others still count.
