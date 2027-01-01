@@ -30,18 +30,28 @@ Clients SHOULD show `_@<name>` as `<name>`.
 
 ## 2. Where the record is
 
-The record is a DNS `TXT` record. There are two places for it:
+The record is a DNS `TXT` record. There are two places for it, and an owner can
+use either:
 
-| Address | Primary: under `_nostr` | Fallback: at the name itself |
+| Address | Simple: at the name itself | Full: under `_nostr` |
 |---|---|---|
-| `yourname` | `_nostr.yourname` | `yourname` |
-| `hi@yourname` | `hi._nostr.yourname` | `yourname`, with `name=hi` |
-| `ana@blog.ismael` | `ana._nostr.blog.ismael` | `blog.ismael`, with `name=ana` |
+| `yourname` | `yourname` | `_nostr.yourname` |
+| `hi@yourname` | `yourname`, with `name=hi` | `hi._nostr.yourname` |
+| `ana@blog.ismael` | `blog.ismael`, with `name=ana` | `ana._nostr.blog.ismael` |
 
-The primary record needs a nameserver with a DNSSEC-signed zone. The fallback
-exists because a Handshake name's on-chain data can hold `TXT` records for the
-name itself, but not for anything under it. It lets an owner publish an address
-with no nameserver at all.
+**The simple record** is the easiest way to start: for a top-level name, one
+`TXT` record in the name's on-chain data, set from a wallet, with no nameserver.
+On-chain data holds up to 512 bytes per name, so it suits a few addresses, and
+changes take hours ([section 6](#6-security)).
+
+**The full record** needs a nameserver with a DNSSEC-signed zone. It suits
+owners with many addresses, or who want changes to take effect quickly. If both
+exist, the full record wins, so an owner can move to it later without waiting
+for the chain.
+
+A record at `hi.yourname` is for the address `hi.yourname`, and a reader MUST
+NOT use it for `hi@yourname`. A subdomain can belong to someone else, who would
+then receive that address's mail.
 
 ## 3. Value
 
@@ -55,7 +65,7 @@ v=nostr1;pk=<npub, or 64 hex characters>[;name=<local>][;relays=<urls>][;inbox=<
 |---|---|---|
 | `v` | yes, first | The version, `nostr1`. |
 | `pk` | yes | The public key: an `npub` ([NIP-19](https://github.com/nostr-protocol/nips/blob/master/19.md)), or the same key as 64 hex characters. |
-| `name` | fallback only | Which `<local>` the record is for. Absent or `_` means the name itself. |
+| `name` | simple record only | Which `<local>` the record is for. Absent or `_` means the name itself. |
 | `relays` | no | Relays where the key publishes, separated by commas. |
 | `inbox` | no | Relays where the address receives private messages, separated by commas. Defined in [RM-02](02-mail.md#2-the-inbox). |
 | `pic` | no | An `https://` address of a picture for the address. |
@@ -111,16 +121,16 @@ Input: an address. Output: one public key, with its `relays`, `inbox` and
 `pic`; or one of the failures below.
 
 1. Parse the address. If it breaks section 1, fail with `invalid-address`.
-2. Look up `TXT` at the primary owner name and [judge the answer](#judging-an-answer).
+2. Look up `TXT` at the full record's place, under `_nostr`, and [judge the answer](#judging-an-answer).
 3. If that gives a key, it is the result. If it is `ambiguous`, fail with that:
-   the fallback isn't tried.
+   the simple record isn't tried.
 4. Otherwise look up `TXT` at the name itself and judge it, counting only
    records whose `name` is the address's `<local>`. For `_`, records in
-   nostr.name's format ([section 5](#5-compatibility)) MAY count too.
+   nostr.name's format ([section 5](#5-compatibility)) SHOULD count too.
 5. If that gives a key or is `ambiguous`, that is the result. Otherwise report
    the failure from step 2.
 
-At the primary place, `name` is ignored: the owner name already says which
+Under `_nostr`, `name` is ignored: the owner name already says which
 address the record is for.
 
 ### Judging an answer
@@ -147,7 +157,7 @@ A record counts only if it is proven to come from the owner of the name. A
 reader MUST use one of these:
 
 - **Its own proof.** It checks the name's data against the Handshake chain
-  (an Urkel proof against block headers it has verified), and for a primary
+  (an Urkel proof against block headers it has verified), and for a full
   record, the DNSSEC chain from the on-chain `DS` record down.
 - **A validating Handshake resolver it trusts**, such as hnsd or Dit, whose
   answer has the `AD` flag. Nothing protects that flag on the way, so the
@@ -157,14 +167,14 @@ reader MUST use one of these:
 A client MUST NOT treat an unproven record as valid, not even with a warning,
 because an unproven key may be an attacker's.
 
-### Resolver differences for the fallback
+### Resolver differences for the simple record
 
 - hnsd answers `TXT` at a top-level name from the chain, even when the name
   also has nameservers.
 - hsd does so only when the name has no nameservers. Otherwise the zone's own
   `TXT` comes back.
 
-An owner who has nameservers and relies on the fallback SHOULD therefore
+An owner who has nameservers and relies on the simple record SHOULD therefore
 publish the same record on the chain and in the zone.
 
 ## 5. Compatibility
@@ -179,8 +189,10 @@ profile (kind `0`) claims it in its `nip05` field, so that both sides agree.
 
 **nostr.name.** [nostr.name](https://github.com/H4ckB4s3/nostr-name) uses a
 `TXT` record at the name itself: `nostr:<npub>`, `nostr=<npub>` or only the
-`npub`. A reader MAY accept these in step 4 for the name itself, never for
-another `<local>`. They give a key and nothing else.
+`npub`. A reader SHOULD accept these in step 4 for the name itself, so that
+people who already have one can receive mail, and MUST NOT accept them for
+another `<local>`. They give a key and nothing else: the inbox comes from the
+key's own relay list, as in [RM-02](02-mail.md#2-the-inbox).
 
 ## 6. Security
 
@@ -196,10 +208,10 @@ another `<local>`. They give a key and nothing else.
   nameserver and `DS` records before using the name as an address, and wait for
   the change to take effect. A reader that sees the name's owner on the chain
   SHOULD tell the user when it has changed since they last wrote to that name.
-- **Old fallback records.** Someone who can block the primary lookup can make a
-  reader use the fallback. That record is still the owner's, but it may be out
-  of date. After changing a key, an owner MUST update or remove the fallback
-  too.
+- **Old simple records.** Someone who can block the full record's lookup can make
+  a reader use the simple one. That record is still the owner's, but it may be out
+  of date. After changing a key, an owner MUST update or remove the simple
+  record too.
 - **Changes on the chain are slow.** They take effect at the next tree update,
   every 36 blocks (about 6 hours), and old values stay public for ever.
 - **Everything here is public.** Anyone can link an address to its key. Giving

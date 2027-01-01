@@ -254,7 +254,7 @@
   ],
   "resolve": [
     {
-      "about": "a primary record",
+      "about": "a full record",
       "address": "hola@galetaire",
       "answers": {
         "hola._nostr.galetaire": {
@@ -337,7 +337,7 @@
       }
     },
     {
-      "about": "name= is ignored at the primary place",
+      "about": "name= is ignored under _nostr",
       "address": "hola@galetaire",
       "answers": {
         "hola._nostr.galetaire": {
@@ -355,7 +355,7 @@
       }
     },
     {
-      "about": "the primary record wins",
+      "about": "the full record wins",
       "address": "galetaire",
       "answers": {
         "_nostr.galetaire": {
@@ -378,7 +378,7 @@
       }
     },
     {
-      "about": "fallback for the name itself",
+      "about": "simple record for the name itself",
       "address": "galetaire",
       "answers": {
         "galetaire": {
@@ -397,7 +397,7 @@
       }
     },
     {
-      "about": "fallback for a local part",
+      "about": "simple record for a local part",
       "address": "hola@galetaire",
       "answers": {
         "galetaire": {
@@ -416,7 +416,7 @@
       }
     },
     {
-      "about": "fallback at a subdomain",
+      "about": "simple record at a subdomain",
       "address": "ana@blog.ismael",
       "answers": {
         "blog.ismael": {
@@ -434,7 +434,7 @@
       }
     },
     {
-      "about": "a fallback for someone else does not count",
+      "about": "a simple record for someone else does not count",
       "address": "ana@galetaire",
       "answers": {
         "galetaire": {
@@ -450,7 +450,45 @@
       }
     },
     {
-      "about": "fallback when no nameserver answers",
+      "about": "a subdomain's record does not count for a local part",
+      "address": "hola@galetaire",
+      "answers": {
+        "hola.galetaire": {
+          "txt": [
+            "v=nostr1;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978"
+          ]
+        },
+        "_nostr.hola.galetaire": {
+          "txt": [
+            "v=nostr1;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978"
+          ]
+        }
+      },
+      "expect": {
+        "ok": false,
+        "code": "no-record"
+      }
+    },
+    {
+      "about": "a subdomain's record is for the subdomain",
+      "address": "hola.galetaire",
+      "answers": {
+        "hola.galetaire": {
+          "txt": [
+            "v=nostr1;pk=42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978"
+          ]
+        }
+      },
+      "expect": {
+        "ok": true,
+        "owner": "hola.galetaire",
+        "pubkey": "42a819c635a6b6ea09e62dff3cc78bdf08b4d00a4b037893e0acd569f6f68978",
+        "inbox": [],
+        "relays": []
+      }
+    },
+    {
+      "about": "simple record when no nameserver answers",
       "address": "galetaire",
       "answers": {
         "_nostr.galetaire": "unreachable",
@@ -469,7 +507,7 @@
       }
     },
     {
-      "about": "fallback when the primary is not validated",
+      "about": "simple record when the full one is not validated",
       "address": "galetaire",
       "answers": {
         "_nostr.galetaire": {
@@ -502,7 +540,7 @@
       }
     },
     {
-      "about": "two keys at the primary place, and no fallback",
+      "about": "two keys under _nostr, and the simple record isn't tried",
       "address": "galetaire",
       "answers": {
         "_nostr.galetaire": {
@@ -523,7 +561,7 @@
       }
     },
     {
-      "about": "two keys in the fallback",
+      "about": "two keys in the simple records",
       "address": "galetaire",
       "answers": {
         "galetaire": {

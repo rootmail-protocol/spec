@@ -30,7 +30,7 @@ JSON, for any language:
 - `resolve`: the answers a resolver gives, and the expected result. In
   `answers`, a missing name is a proven "no such record", and `"unreachable"`
   means no answer came. `validated` is `true` and `rcode` is `NOERROR` unless
-  the case says otherwise. Cases marked `optional` test a MAY.
+  the case says otherwise. Cases marked `optional` test a SHOULD.
 
 To run them against a JavaScript resolver with
 [ona-resolve](https://github.com/galetaire/ona/tree/main/packages/ona-resolve)'s
