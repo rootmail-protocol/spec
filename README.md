@@ -2,13 +2,13 @@
 
 An open standard for mail between Handshake names, delivered over Nostr.
 
-You write to `hola@galetaire` as you would to an email address. The Handshake
+You write to `hola@yourname` as you would to an email address. The Handshake
 name says which key and which relays receive the message, and the message
 travels encrypted as a standard Nostr private message. There is no mail server,
 and no provider owns the address.
 
 ```
-hola._nostr.galetaire.  TXT  "v=nostr1;pk=<64 hex>;inbox=wss://nos.lol,wss://relay.example.com"
+hola._nostr.yourname.  TXT  "v=nostr1;pk=<64 hex>;inbox=wss://nos.lol,wss://relay.example.com"
 ```
 
 **Status: draft.** Anything can still change.
